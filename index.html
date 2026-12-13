@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso - Gestión de Cerámica</title>
+  <link rel="stylesheet" href="../css/animate.css" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/componentes.css" />
+  <style>
+    .fondo-login {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(18, 61, 50, 0.82), rgba(18, 61, 50, 0.92)),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><circle cx="50" cy="50" r="40" fill="none" stroke="%23B99656" stroke-width="2" opacity="0.4"/><circle cx="150" cy="150" r="30" fill="none" stroke="%23B99656" stroke-width="2" opacity="0.4"/><circle cx="120" cy="80" r="20" fill="%23B99656" opacity="0.15"/><circle cx="80" cy="160" r="25" fill="%23B99656" opacity="0.15"/></svg>');
+      background-size: cover;
+      background-position: center;
+      z-index: -1;
+    }
+
+    .tarjeta-login {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(185, 150, 86, 0.35);
+      border-radius: var(--radio-xl);
+      padding: var(--espacio-6);
+      max-width: 440px;
+      margin: 0 auto;
+      box-shadow: var(--sombra-lg);
+      animation: fadeIn 0.6s ease;
+    }
+
+    .logo-taza {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto var(--espacio-4) auto;
+      display: block;
+    }
+
+    .marca-login {
+      text-align: center;
+      margin-bottom: var(--espacio-5);
+    }
+
+    .marca-login h2 {
+      color: var(--color-primario);
+      font-size: var(--tamano-titulo-grande);
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .marca-login p {
+      color: var(--color-texto-suave);
+      font-size: var(--tamano-base);
+      margin-top: var(--espacio-1);
+    }
+
+    .form-login {
+      display: flex;
+      flex-direction: column;
+      gap: var(--espacio-2);
+    }
+
+    .form-login label {
+      font-size: var(--tamano-pequeno);
+      font-weight: 600;
+      color: var(--color-texto);
+    }
+
+    .form-login input {
+      padding: var(--espacio-2) var(--espacio-3);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-md);
+      font-family: var(--fuente-base);
+      font-size: var(--tamano-base);
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-login input:focus {
+      outline: none;
+      border-color: var(--color-acento);
+      box-shadow: 0 0 0 3px rgba(185, 150, 86, 0.2);
+    }
+
+    .btn-ingresar {
+      width: 100%;
+      margin-top: var(--espacio-1);
+    }
+
+    .usuarios-prueba {
+      margin-top: var(--espacio-5);
+      padding-top: var(--espacio-4);
+      border-top: 1px solid var(--color-borde);
+      text-align: center;
+    }
+
+    .usuarios-prueba p {
+      color: var(--color-texto-suave);
+      font-size: var(--tamano-minimo);
+      margin: var(--espacio-1) 0;
+    }
+
+    .usuarios-prueba code {
+      background: var(--color-fondo);
+      padding: 2px 6px;
+      border-radius: var(--radio-sm);
+      color: var(--color-primario);
+      font-family: var(--fuente-base);
+    }
+
+    .mensaje-login {
+      margin-bottom: var(--espacio-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="fondo-login"></div>
+
+  <div class="contenedor" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+    <div class="tarjeta-login">
+      <div class="marca-login">
+        <svg class="logo-taza" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--color-primario);">
+          <path d="M3 12a9 9 0 019 9v3h-2v-3a9 9 0 00-9-9z"/>
+          <path d="M12 3h.01"/>
+          <path d="M12 12a3 3 0 00-3 3v3h6v-3a3 3 0 00-3-3z"/>
+        </svg>
+        <h2>Gestión de Cerámica</h2>
+        <p>Sistema de inspección de calidad - Piezas artesanales</p>
+      </div>
+
+      <form id="form-login" class="form-login">
+        <label for="usuario">Usuario</label>
+        <input type="text" id="usuario" placeholder="inspector1" required />
+
+        <label for="clave">Clave</label>
+        <input type="password" id="clave" placeholder="········" required />
+
+        <button type="submit" class="btn btn-primario btn-ingresar">Iniciar sesión</button>
+      </form>
+
+      <div id="mensaje-login" class="alerta error mensaje-login"></div>
+
+      <div class="usuarios-prueba">
+        <p>Usuarios de prueba:</p>
+        <p><code>inspector1</code> / <code>inspector2</code> / <code>inspector3</code></p>
+        <p><code>cer1234</code></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    (function() {
+      const form = document.getElementById('form-login');
+      const mensaje = document.getElementById('mensaje-login');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const usuario = document.getElementById('usuario').value;
+        const clave = document.getElementById('clave').value;
+
+        try {
+          const data = await window.api.login(usuario, clave);
+          window.location.href = 'panel.html';
+        } catch (err) {
+          mensaje.textContent = err.message || 'Credenciales inválidas';
+          mensaje.style.display = 'flex';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

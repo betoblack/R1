@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis de pieza - Gestión de Cerámica</title>
+  <link rel="stylesheet" href="../css/animate.css" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/componentes.css" />
+  <style>
+    /* Sistema de pestañas técnicas */
+    .tabs {
+      display: flex;
+      gap: var(--espacio-1);
+      margin-bottom: var(--espacio-4);
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--color-borde);
+      padding-bottom: var(--espacio-2);
+    }
+
+    .tab-btn {
+      padding: var(--espacio-2) var(--espacio-4);
+      border: none;
+      border-radius: var(--radio-md) var(--radio-md) 0 0;
+      background: transparent;
+      color: var(--color-texto-suave);
+      font-family: var(--fuente-base);
+      font-size: var(--tamano-base);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-bottom: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: var(--espacio-1);
+    }
+
+    .tab-btn.activo {
+      background: var(--color-superficie-hover);
+      color: var(--color-primario);
+      border-bottom: 3px solid var(--color-acento);
+    }
+
+    .tab-btn:hover:not(.activo) {
+      background: var(--color-fondo);
+      color: var(--color-texto);
+    }
+
+    .modo-tab {
+      display: none;
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-4);
+      margin-top: var(--espacio-4);
+      background: var(--color-superficie);
+      animation: fadeIn 0.4s ease;
+    }
+
+    .modo-tab.activo {
+      display: block;
+    }
+
+    /* Encabezado técnico */
+    .encabezado-tecnico {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--espacio-4);
+      padding-bottom: var(--espacio-3);
+      border-bottom: 1px solid var(--color-borde);
+    }
+
+    .indicador-sistema {
+      display: flex;
+      align-items: center;
+      gap: var(--espacio-2);
+      font-size: var(--tamano-pequeno);
+      color: var(--color-texto-suave);
+    }
+
+    .punto-estado {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-correcta);
+      box-shadow: 0 0 0 rgba(40, 91, 73, 0.4);
+      animation: pulse 2s infinite;
+    }
+
+    .punto-estado.conectado {
+      background: var(--color-correcta);
+    }
+
+    .punto-estado.desconectado {
+      background: var(--color-error);
+    }
+
+    .modalidad-actual {
+      font-weight: 600;
+      color: var(--color-primario);
+    }
+
+    /* Zona de captura técnica */
+    .zona-captura-tecnica {
+      border: 2px dashed var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-5);
+      text-align: center;
+      background: var(--color-superficie-hover);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .zona-captura-tecnica input {
+      display: none;
+    }
+
+    .zona-captura-tecnica.arrastrando {
+      border-color: var(--color-primario);
+      background: var(--color-superficie);
+    }
+
+    .icono-camara {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--espacio-3) auto;
+      display: block;
+      color: var(--color-texto-suave);
+    }
+
+    /* Visor de cámara */
+    .visor-camara {
+      text-align: center;
+      border: 2px solid var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-4);
+      background: #000;
+    }
+
+    .visor-camara video {
+      width: 100%;
+      max-width: 560px;
+      max-height: 420px;
+      border-radius: var(--radio-md);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .marco-referencia {
+      position: relative;
+      display: inline-block;
+      margin-top: var(--espacio-3);
+    }
+
+    .marco-referencia::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 200px;
+      height: 260px;
+      border: 2px dashed var(--color-acento);
+      border-radius: var(--radio-md);
+      pointer-events: none;
+    }
+
+    .indicador-camara {
+      display: flex;
+      align-items: center;
+      gap: var(--espacio-1);
+      margin-top: var(--espacio-2);
+      font-size: var(--tamano-pequeno);
+      color: var(--color-texto-suave);
+    }
+
+    /* Video por lotes */
+    .zona-video {
+      border: 2px dashed var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-5);
+      text-align: center;
+      background: var(--color-superficie-hover);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .zona-video input {
+      display: none;
+    }
+
+    .zona-video.arrastrando {
+      border-color: var(--color-primario);
+      background: var(--color-superficie);
+    }
+
+    .icono-video {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--espacio-3) auto;
+      display: block;
+      color: var(--color-texto-suave);
+    }
+
+    /* Resultados */
+    .panel-resultado-tecnico {
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-4);
+      background: var(--color-superficie);
+      box-shadow: var(--sombra-sm);
+      margin-top: var(--espacio-4);
+    }
+
+    .foto-analizada {
+      text-align: center;
+      margin-bottom: var(--espacio-4);
+    }
+
+    .foto-analizada img {
+      max-width: 100%;
+      max-height: 380px;
+      border-radius: var(--radio-md);
+      box-shadow: var(--sombra-md);
+      border: 1px solid var(--color-borde);
+    }
+
+    .lista-defectos-tecnica {
+      display: flex;
+      flex-direction: column;
+      gap: var(--espacio-1);
+    }
+
+    .item-defecto {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--espacio-2);
+      background: var(--color-superficie-hover);
+      border-radius: var(--radio-md);
+      border: 1px solid var(--color-borde);
+    }
+
+    .nombre-defecto {
+      font-weight: 600;
+      color: var(--color-texto);
+    }
+
+    .confianza-defecto {
+      font-size: var(--tamano-pequeno);
+      color: var(--color-texto-suave);
+      font-family: var(--fuente-base);
+    }
+
+    .veredicto-tecnico {
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-4);
+      background: var(--color-superficie);
+      margin-top: var(--espacio-4);
+    }
+
+    .estado-calidad-grande {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espacio-2);
+      padding: var(--espacio-2) var(--espacio-4);
+      border-radius: var(--radio-md);
+      font-size: var(--tamano-base);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .estado-calidad-grande.bueno {
+      background: #F0F7F0;
+      color: var(--color-correcta);
+      border: 1px solid #D4E7D4;
+    }
+
+    .estado-calidad-grande.medio {
+      background: #FDF3E8;
+      color: var(--color-sospechosa);
+      border: 1px solid #E8D3B8;
+    }
+
+    .estado-calidad-grande.malo {
+      background: #F9F0F0;
+      color: var(--color-defecto);
+      border: 1px solid #E3CFCF;
+    }
+
+    .info-tecnica {
+      display: flex;
+      gap: var(--espacio-4);
+      margin-top: var(--espacio-3);
+      font-size: var(--tamano-pequeno);
+      color: var(--color-texto-suave);
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--espacio-1);
+    }
+
+    .item-info .etiqueta {
+      font-size: var(--tamano-minimo);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-texto-suave);
+    }
+
+    .item-info .valor {
+      font-weight: 600;
+      color: var(--color-texto);
+    }
+
+    /* Cámara */
+    .camara-box {
+      text-align: center;
+      border: 2px solid var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-4);
+      background: #000;
+    }
+
+    .camara-box video {
+      width: 100%;
+      max-width: 560px;
+      max-height: 420px;
+      border-radius: var(--radio-md);
+      background: #000;
+      box-shadow: var(--sombra-md);
+      display: block;
+      margin: 0 auto var(--espacio-3) auto;
+    }
+
+    canvas {
+      display: none;
+    }
+
+    .indicador-camara-activa {
+      display: flex;
+      align-items: center;
+      gap: var(--espacio-1);
+      margin-top: var(--espacio-2);
+      font-size: var(--tamano-pequeno);
+      color: var(--color-texto-suave);
+    }
+
+    .punto-camara {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-correcta);
+      animation: pulse 2s infinite;
+    }
+
+    /* Resultado lote */
+    .resultado-lote-tecnico {
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-lg);
+      padding: var(--espacio-3);
+      background: var(--color-superficie);
+      margin-top: var(--espacio-3);
+    }
+
+    .resumen-lote-tecnico {
+      background: var(--color-primario);
+      color: #fff;
+      border-radius: var(--radio-md);
+      padding: var(--espacio-3);
+      margin-top: var(--espacio-3);
+    }
+
+    .resumen-lote-tecnico .dato {
+      font-size: var(--tamano-grande);
+      font-weight: 700;
+    }
+
+    .frame-item {
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-sm);
+      padding: var(--espacio-2);
+      margin-bottom: var(--espacio-2);
+      display: flex;
+      gap: var(--espacio-2);
+      align-items: center;
+      font-size: var(--tamano-pequeno);
+      background: var(--color-superficie);
+    }
+
+    .frame-item img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: var(--radio-sm);
+      background: #000;
+    }
+
+    .frame-detalle {
+      flex: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: var(--tamano-minimo);
+      font-weight: 600;
+    }
+
+    .badge-alerta {
+      background: #FDF3E8;
+      color: var(--color-sospechosa);
+      border: 1px solid #E8D3B8;
+    }
+
+    .badge-ok {
+      background: #F0F7F0;
+      color: var(--color-correcta);
+      border: 1px solid #D4E7D4;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* Alertas */
+    .alerta {
+      padding: var(--espacio-2) var(--espacio-3);
+      border-radius: var(--radio-md);
+      margin-bottom: var(--espacio-3);
+      font-size: var(--tamano-pequeno);
+      display: none;
+      border: 1px solid;
+      align-items: flex-start;
+      gap: var(--espacio-2);
+    }
+
+    .alerta.exito {
+      background: #F0F7F0;
+      color: var(--color-correcta);
+      border-color: #D4E7D4;
+    }
+
+    .alerta.advertencia {
+      background: #FDF3E8;
+      color: var(--color-sospechosa);
+      border-color: #E8D3B8;
+    }
+
+    .alerta.error {
+      background: #F9F0F0;
+      color: var(--color-error);
+      border-color: #E3CFCF;
+    }
+
+    .alerta-icono {
+      font-size: var(--tamano-grande);
+      flex-shrink: 0;
+    }
+
+    .alerta-contenido {
+      flex: 1;
+    }
+
+    .alerta-contenido h4 {
+      margin: 0 0 var(--espacio-1) 0;
+      font-size: var(--tamano-base);
+    }
+
+    .alerta-contenido p {
+      margin: 0;
+      font-size: var(--tamano-pequeno);
+    }
+
+    .sonido-activo {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--espacio-1);
+      margin-top: var(--espacio-1);
+    }
+
+    /* Veredicto */
+    .form-veredicto {
+      margin-top: var(--espacio-4);
+    }
+
+    .opciones-veredicto {
+      display: flex;
+      gap: var(--espacio-2);
+      margin-bottom: var(--espacio-3);
+      flex-wrap: wrap;
+    }
+
+    .opcion-veredicto {
+      display: flex;
+      align-items: center;
+      gap: var(--espacio-1);
+      cursor: pointer;
+      font-size: var(--tamano-base);
+    }
+
+    label {
+      display: block;
+      font-size: var(--tamano-pequeno);
+      font-weight: 600;
+      margin-bottom: var(--espacio-1);
+      color: var(--color-texto-suave);
+    }
+
+    textarea {
+      width: 100%;
+      padding: var(--espacio-2);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-md);
+      font-family: var(--fuente-base);
+      font-size: var(--tamano-base);
+      resize: vertical;
+    }
+
+    /* Animaciones */
+    .animated {
+      animation-duration: 0.4s;
+      animation-fill-mode: both;
+    }
+
+    .fadeIn {
+      animation-name: fadeIn;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Responsividad */
+    @media (max-width: 900px) {
+      .encabezado-tecnico {
+        flex-direction: column;
+        gap: var(--espacio-2);
+      }
+
+      .info-tecnica {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra superior verde oscuro - navegación principal -->
+  <nav class="navbar animated fadeInDown">
+    <div class="marca" onclick="window.location.href='panel.html'">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;">
+        <path d="M3 12a9 9 0 019 9v3h-2v-3a9 9 0 00-9-9z"/>
+        <path d="M12 3h.01"/>
+        <path d="M12 12a3 3 0 00-3 3v3h6v-3a3 3 0 00-3-3z"/>
+      </svg>
+      <span>Gestión de Cerámica</span>
+    </div>
+    <div class="acciones">
+      <span id="usuario-nombre" class="usuario-actual">Inspector</span>
+      <a href="index.html" class="btn btn-ghost btn-icono" style="padding: var(--espacio-1);" title="Cerrar sesión">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.47"/>
+          <path d="M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <div class="contenedor" style="padding-top: var(--espacio-4);">
+    <!-- Encabezado técnico -->
+    <div class="encabezado-tecnico animated fadeInDown">
+      <div>
+        <h1 style="margin-bottom: var(--espacio-1);">🔍 Análisis de pieza</h1>
+        <p class="subtitulo">Sistema inteligente de inspección y detección de defectos superficiales en piezas cerámicas.</p>
+      </div>
+      <div class="indicador-sistema">
+        <div class="punto-estado conectado" id="estado-sistema-punto"></div>
+        <span id="estado-sistema-texto">Sistema IA: Operativo</span>
+        <span class="modalidad-actual" id="modalidad-actual">Modo: Subir fotografía</span>
+      </div>
+    </div>
+
+    <!-- Selector de modalidades -->
+    <div class="tabs">
+      <button type="button" class="tab-btn activo" id="tab-cargar" onclick="seleccionarModo('cargar')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><polyline points="7 3 12 8 17 3"/></svg>
+        Subir fotografía
+      </button>
+      <button type="button" class="tab-btn" id="tab-tiempo-real" onclick="seleccionarModo('tiempo-real')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Tiempo real
+      </button>
+      <button type="button" class="tab-btn" id="tab-lote" onclick="seleccionarModo('lote')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 5 19 1 22 9 1 9 1 5"/><polyline points="1 9 19 9"/></svg>
+        Video por lotes
+      </button>
+    </div>
+
+    <!-- MODO 1: Subir fotografía -->
+    <div id="modo-cargar" class="modo-tab activo animated fadeIn">
+      <div class="tarjeta-tecnica animated fadeInUp">
+        <h2 style="margin-top:0;">1. Captura de imagen</h2>
+        <div class="zona-captura-tecnica" id="zona-carga" tabindex="0" role="button" aria-label="Seleccionar foto de la pieza">
+          <svg class="icono-camara" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+          <p>Haga clic o arrastre una foto de la pieza aquí</p>
+          <input type="file" id="input-imagen" accept="image/*" />
+          <div id="nombre-archivo" style="margin-top: var(--espacio-1); font-size: var(--tamano-pequeno); color: var(--color-texto-suave);"></div>
+        </div>
+        <div id="vista-previa" style="display:none; margin-top: var(--espacio-3); text-align:center;">
+          <img id="img-previa" alt="Vista previa de la pieza" style="max-height:260px; border-radius: var(--radio-md); box-shadow: var(--sombra-md);" />
+        </div>
+        <div id="mensaje-archivo" class="alerta error" style="display:none;"></div>
+        <button type="button" class="btn btn-primario" id="btn-enviar" disabled style="margin-top: var(--espacio-3); width: 100%;">Enviar para análisis</button>
+        <button type="button" class="btn btn-ghost" id="btn-regresar" style="margin-top: var(--espacio-2); width: 100%;">◀ Regresar al panel</button>
+      </div>
+    </div>
+
+    <!-- MODO 2: Tiempo real (cámara) -->
+    <div id="modo-tiempo-real" class="modo-tab">
+      <div class="tarjeta-tecnica animated fadeInUp">
+        <h2 style="margin-top:0;">1. Captura en tiempo real</h2>
+        <p style="color: var(--color-texto-suave); font-size: var(--tamano-pequeno); margin-bottom: var(--espacio-3);">
+          Posicione la pieza dentro del marco de referencia y capture la imagen para inspección inmediata.
+        </p>
+        <div class="visor-camara">
+          <video id="video-webcam" autoplay playsinline muted></video>
+          <canvas id="canvas-captura"></canvas>
+          <div class="marco-referencia"></div>
+          <div class="indicador-camara-activa">
+            <div class="punto-camara" id="punto-camara"></div>
+            <span id="estado-camara">Listo para iniciar la cámara</span>
+          </div>
+        </div>
+        <div style="margin-top: var(--espacio-3);">
+          <button type="button" class="btn btn-primario" id="btn-iniciar-camara">Iniciar cámara</button>
+          <button type="button" class="btn btn-captura" id="btn-capturar" disabled>Capturar imagen</button>
+          <button type="button" class="btn btn-ghost" id="btn-detener-camara" style="margin-left: var(--espacio-2);">Detener cámara</button>
+        </div>
+        <div id="mensaje-camara" class="alerta error" style="display:none; margin-top: var(--espacio-3);"></div>
+        <div id="vista-previa-captura" style="display:none; margin-top: var(--espacio-3); text-align:center;">
+          <img id="img-captura" alt="Imagen capturada" style="max-height:260px; border-radius: var(--radio-md); box-shadow: var(--sombra-md);" />
+          <input type="hidden" id="input-captura-datos" />
+          <button type="button" class="btn btn-primario" id="btn-enviar-captura" style="margin-top: var(--espacio-3);">Enviar para análisis en tiempo real</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODO 3: Video por lotes -->
+    <div id="modo-lote" class="modo-tab">
+      <div class="tarjeta-tecnica animated fadeInUp">
+        <h2 style="margin-top:0;">1. Procesar video por lotes</h2>
+        <p style="color: var(--color-texto-suave); font-size: var(--tamano-pequeno); margin-bottom: var(--espacio-3);">
+          Suba un video de la banda transportadora. El sistema extraerá frames y los analizará en lotes (batch).
+        </p>
+        <div class="video-box">
+          <div class="zona-video" id="zona-video" tabindex="0" role="button" aria-label="Seleccionar video">
+            <svg class="icono-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="1 5 19 1 22 9 1 9 1 5"/>
+              <polyline points="1 9 19 9"/>
+            </svg>
+            <p>Haga clic aquí o arrastre un video</p>
+            <input type="file" id="input-video" accept=".mp4,.avi,.mov,.webm,.mkv" style="display:none;" />
+            <p style="font-size: var(--tamano-pequeno); color: var(--color-texto-suave); margin-top: var(--espacio-1);">Formatos: MP4, AVI, MOV, WEBM, MKV</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btn-seleccionar-video" style="margin-top: var(--espacio-2);">📂 Seleccionar video</button>
+          <div id="mensaje-video" class="alerta error" style="display:none;"></div>
+          <button type="button" class="btn btn-primario" id="btn-enviar-video" disabled style="margin-top: var(--espacio-3); width: 100%;">Enviar video para procesar por lotes</button>
+          <div id="progreso-lote" class="oculto">
+            <div style="display:flex; justify-content:space-between; font-size: var(--tamano-pequeno); color: var(--color-texto-suave); margin-bottom: var(--espacio-2);">
+              <span id="texto-progreso">Procesando frames...</span>
+              <span id="contador-frames">0 / 0</span>
+            </div>
+            <div class="progreso"><div class="progreso-barra" id="barra-progreso"></div></div>
+          </div>
+          <div id="resultado-lote" class="oculto" style="margin-top: var(--espacio-4);">
+            <div class="resumen-lote-tecnico">
+              <strong>Resumen del lote</strong><br>
+              <span id="resumen-texto"></span>
+            </div>
+            <div id="lista-frames" style="margin-top: var(--espacio-3); max-height: 400px; overflow-y: auto; border:1px solid var(--color-borde); border-radius: var(--radio-md); background:#fff;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de resultados compartido -->
+    <div class="panel-resultado-tecnico" id="panel-resultado" style="display:none;">
+      <h2 style="margin-top:0;">2. Diagnóstico del sistema</h2>
+      <div class="foto-analizada">
+        <img id="img-analizada" alt="Pieza analizada" />
+      </div>
+      <div id="estado-calidad-panel" style="margin-bottom: var(--espacio-3);"></div>
+      <div id="lista-defectos" class="lista-defectos-tecnica"></div>
+      <div class="info-tecnica" style="margin-top: var(--espacio-3);">
+        <div class="item-info">
+          <span class="etiqueta">Fecha y hora</span>
+          <span class="valor" id="fecha-analisis">-</span>
+        </div>
+        <div class="item-info">
+          <span class="etiqueta">ID de análisis</span>
+          <span class="valor" id="id-analisis">-</span>
+        </div>
+      </div>
+      <input type="hidden" id="input-analisis-id" />
+    </div>
+
+    <div class="veredicto-tecnico" id="panel-veredicto" style="display:none;">
+      <h2 style="margin-top:0;">3. Veredicto del inspector</h2>
+      <p style="color: var(--color-texto-suave); font-size: var(--tamano-pequeno); margin-bottom: var(--espacio-2);">
+        Ninguna pieza se descarta automáticamente. Usted decide el destino de esta pieza.
+      </p>
+      <input type="hidden" id="input-analisis-id-veredicto" />
+      <div class="opciones-veredicto">
+        <label class="opcion-veredicto">
+          <input type="radio" name="veredicto" value="aceptada" id="opt-aceptada" />
+          <span>✅ Aceptada</span>
+        </label>
+        <label class="opcion-veredicto">
+          <input type="radio" name="veredicto" value="corregir" id="opt-corregir" />
+          <span>🛠️ Corregir</span>
+        </label>
+        <label class="opcion-veredicto">
+          <input type="radio" name="veredicto" value="desechar" id="opt-desechar" />
+          <span>🗑️ Desechar</span>
+        </label>
+      </div>
+      <label for="observaciones">Observaciones</label>
+      <textarea id="observaciones" rows="3" placeholder="Notas opcionales del inspector sobre esta pieza"></textarea>
+      <button type="button" class="btn btn-secundario" id="btn-guardar-veredicto" disabled>Guardar veredicto</button>
+      <div id="mensaje-veredicto" class="alerta exito" style="display:none;"></div>
+    </div>
+
+    <!-- Alerta sonora y visual -->
+    <div id="alerta-sonora" class="alerta advertencia alert-attention" style="display:none;">
+      <span class="alerta-icono">⚠️</span>
+      <div class="alerta-contenido">
+        <h4>Posible anomalía detectada</h4>
+        <p>El sistema ha identificado una posible desviación en la pieza.</p>
+        <div class="sonido-activo" id="control-sonido" style="display:none;">
+          <span>🔊</span>
+          <button type="button" class="btn btn-ghost btn-icono" id="btn-silenciar" style="padding: var(--espacio-1);">Silenciar sonido</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mensaje-analisis" class="alerta error" style="display:none;"></div>
+
+    <p style="margin-top: var(--espacio-6); color: var(--color-texto-suave); font-size: var(--tamano-pequeno); text-align:center;">
+      GTI171 · El sistema solo emite alertas visuales y sonoras; el rechazo nunca es automático.
+    </p>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/alertas.js"></script>
+  <script src="../js/analisis.js"></script>
+</body>
+</html>
